@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeMine — Geología & Computación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <link rel="stylesheet" href="css/main.css" />
+</head>
+<body>
+
+  <!-- ========================================================
+       SPLASH SCREEN
+  ======================================================== -->
+  <div id="splash-screen">
+    <div class="splash-content">
+
+      <!-- Logo SVG — CodeMine (fiel al original) -->
+      <div class="splash-logo" id="splash-logo">
+        <svg class="terracode-logo-svg" viewBox="0 0 170 210" fill="none" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+
+          <!-- ── Círculo punteado con puntos laterales ── -->
+          <circle class="logo-circle" cx="85" cy="88" r="72"
+            stroke="currentColor" stroke-width="1.1" stroke-dasharray="5 8" opacity="0.5"/>
+          <!-- Punto lateral izquierdo (9 en punto) -->
+          <circle cx="13" cy="88" r="2.8" fill="currentColor" opacity="0.45"/>
+          <!-- Punto lateral derecho (3 en punto) -->
+          <circle cx="157" cy="88" r="2.8" fill="currentColor" opacity="0.45"/>
+
+          <!-- ── Símbolo Rúnico ── -->
+          <!--
+            Estructura exacta del logo original:
+            - Eje vertical central
+            - Chi / X que cruza el tercio superior
+            - Dos brazos horizontales en la mitad inferior,
+              cada uno con una pequeña marca perpendicular en la punta
+          -->
+          <g transform="translate(85, 42)" stroke="currentColor">
+            <!-- Eje vertical -->
+            <line x1="0" y1="-28" x2="0" y2="26" stroke-width="1.7"/>
+            <!-- Chi / X: brazo diagonal izquierdo-arriba a derecha-abajo -->
+            <line x1="-14" y1="-24" x2="14" y2="-6"  stroke-width="1.4"/>
+            <!-- Chi / X: brazo diagonal derecha-arriba a izquierda-abajo -->
+            <line x1="14"  y1="-24" x2="-14" y2="-6" stroke-width="1.4"/>
+            <!-- Brazo horizontal izquierdo -->
+            <line x1="0" y1="6" x2="-18" y2="6" stroke-width="1.4"/>
+            <!-- Marca perpendicular izquierda -->
+            <line x1="-18" y1="2.5" x2="-18" y2="9.5" stroke-width="1.2"/>
+            <!-- Brazo horizontal derecho -->
+            <line x1="0" y1="6" x2="18" y2="6" stroke-width="1.4"/>
+            <!-- Marca perpendicular derecha -->
+            <line x1="18" y1="2.5" x2="18" y2="9.5" stroke-width="1.2"/>
+          </g>
+
+          <!-- ── Cluster de 5 Cristales ── -->
+          <g transform="translate(85, 122)" stroke="currentColor">
+            <!-- Cristal extremo izquierdo (el más bajo) -->
+            <polygon points="-34,-30 -27,-30 -24,0 -37,0"
+              stroke-width="1" fill="currentColor" fill-opacity="0.07"/>
+            <!-- Cristal segundo izquierdo -->
+            <polygon points="-26,-46 -17,-46 -14,0 -29,0"
+              stroke-width="1.1" fill="currentColor" fill-opacity="0.10"/>
+            <!-- Cristal central (el más alto) -->
+            <polygon points="-9,-64 9,-64 13,0 -13,0"
+              stroke-width="1.4" fill="currentColor" fill-opacity="0.14"/>
+            <!-- Faceta interior del cristal central -->
+            <line x1="0" y1="-64" x2="0" y2="0" stroke-width="0.7" opacity="0.35"/>
+            <!-- Cristal segundo derecho -->
+            <polygon points="17,-46 26,-46 29,0 14,0"
+              stroke-width="1.1" fill="currentColor" fill-opacity="0.10"/>
+            <!-- Cristal extremo derecho (el más bajo) -->
+            <polygon points="27,-30 34,-30 37,0 24,0"
+              stroke-width="1" fill="currentColor" fill-opacity="0.07"/>
+            <!-- ✦ Destello en la punta del cristal central -->
+            <path d="M0,-64 L1.5,-60 L5,-58 L1.5,-56 L0,-52 L-1.5,-56 L-5,-58 L-1.5,-60 Z"
+              fill="currentColor" opacity="0.75" stroke="none"/>
+          </g>
+
+          <!-- ── Lazo / Ribbon ── -->
+          <g transform="translate(85, 130)" stroke="currentColor">
+            <!-- Ala izquierda del lazo (amplia y redondeada) -->
+            <path d="M-3,-1 Q-22,-18 -32,-10 Q-30,0 -22,4 Q-13,7 -3,2"
+              stroke-width="1.2" fill="currentColor" fill-opacity="0.09"/>
+            <!-- Ala derecha del lazo (amplia y redondeada) -->
+            <path d="M3,-1 Q22,-18 32,-10 Q30,0 22,4 Q13,7 3,2"
+              stroke-width="1.2" fill="currentColor" fill-opacity="0.09"/>
+            <!-- Nudo central -->
+            <ellipse cx="0" cy="1" rx="4.5" ry="3.2"
+              stroke-width="1.3" fill="currentColor" fill-opacity="0.22"/>
+            <!-- Cola izquierda -->
+            <path d="M-3,3.5 Q-12,18 -16,26" stroke-width="1.1" fill="none"/>
+            <!-- Cola derecha -->
+            <path d="M3,3.5 Q12,18 16,26" stroke-width="1.1" fill="none"/>
+          </g>
+
+        </svg>
+      </div>
+
+      <!-- Texto del título -->
+      <div class="splash-text-group">
+        <h1 class="splash-title-main">
+          <span class="splash-letter">C</span><span class="splash-letter">o</span><span class="splash-letter">d</span><span class="splash-letter">e</span><span class="splash-letter">M</span><span class="splash-letter">i</span><span class="splash-letter">n</span><span class="splash-letter">e</span>
+        </h1>
+        <p class="splash-subtitle">Geología &amp; Computación</p>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="splash-progress">
+        <div class="splash-progress-bar" id="splash-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       HEADER
+  ======================================================== -->
+  <header class="header" id="main-header" style="opacity:0;transform:translateY(-20px)">
+    <div class="header-inner">
+      <div class="brand">
+        <!-- Logo compacto en el header -->
+        <svg class="brand-icon" viewBox="0 0 40 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="22" r="17" stroke="currentColor" stroke-width="1" stroke-dasharray="3 5"/>
+          <g transform="translate(20,10)">
+            <line x1="0" y1="-7" x2="0" y2="7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="-6" y1="0" x2="6" y2="0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <line x1="-5" y1="-5" x2="5" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="5" y1="-5" x2="-5" y2="5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(20,30)">
+            <polygon points="0,-8 4,-2 0,3 -4,-2" stroke="currentColor" stroke-width="1.2" fill="currentColor" fill-opacity="0.15"/>
+            <polygon points="-7,-5 -3,-1 -6,4 -10,0" stroke="currentColor" stroke-width="1" fill="currentColor" fill-opacity="0.08"/>
+            <polygon points="7,-5 11,0 8,4 3,-1" stroke="currentColor" stroke-width="1" fill="currentColor" fill-opacity="0.08"/>
+          </g>
+          <g transform="translate(20,41)">
+            <ellipse cx="0" cy="0" rx="3" ry="2" stroke="currentColor" stroke-width="1" fill="currentColor" fill-opacity="0.2"/>
+            <path d="M-3,0 Q-9,-4 -11,-1 Q-9,2 -3,1" stroke="currentColor" stroke-width="0.9" fill="currentColor" fill-opacity="0.06"/>
+            <path d="M3,0 Q9,-4 11,-1 Q9,2 3,1" stroke="currentColor" stroke-width="0.9" fill="currentColor" fill-opacity="0.06"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">CodeMine</span>
+          <span class="brand-tagline">Geología &amp; Computación</span>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="kbd-hint"><kbd>Ctrl</kbd><kbd>K</kbd> para buscar</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       MAIN
+  ======================================================== -->
+  <main class="main" id="main-content" style="opacity:0">
+
+    <!-- HERO -->
+    <section class="hero">
+      <p class="hero-eyebrow">Compendio Mineralógico de Precisión</p>
+      <h1 class="hero-title">Identifica y <em>explora</em><br>minerales en 3D</h1>
+      <p class="hero-sub">Fichas técnicas de campo y laboratorio con visor cristalográfico interactivo, diseñado para estudiantes de geología de la EPN.</p>
+
+      <div class="search-bar-wrapper">
+        <div class="search-bar">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input
+            type="text"
+            id="search-input"
+            class="search-input"
+            placeholder="Buscar mineral o fórmula — Ej. Cuarzo, SiO₂, Pirita..."
+            autocomplete="off"
+          />
+          <span class="search-clear" id="search-clear" aria-hidden="true">✕</span>
+        </div>
+      </div>
+
+      <nav class="category-pills" id="category-pills">
+        <button class="pill active" data-category="all">Todos</button>
+        <button class="pill" data-category="Tectosilicatos">Tectosilicatos</button>
+        <button class="pill" data-category="Filosilicatos">Filosilicatos</button>
+        <button class="pill" data-category="Inosilicatos">Inosilicatos</button>
+        <button class="pill" data-category="Nesosilicatos">Nesosilicatos</button>
+        <button class="pill" data-category="Sorosilicatos">Sorosilicatos</button>
+        <button class="pill" data-category="Ciclosilicatos">Ciclosilicatos</button>
+        <button class="pill" data-category="Sulfuros">Sulfuros</button>
+        <button class="pill" data-category="Óxidos">Óxidos</button>
+        <button class="pill" data-category="Carbonatos">Carbonatos</button>
+        <button class="pill" data-category="Sulfatos">Sulfatos</button>
+        <button class="pill" data-category="Haluros">Haluros</button>
+        <button class="pill" data-category="Fosfatos">Fosfatos</button>
+        <button class="pill" data-category="Nativo">Nativos</button>
+      </nav>
+    </section>
+
+    <div class="results-bar">
+      <span id="results-count" class="results-count">— minerales</span>
+    </div>
+
+    <section id="minerals-grid" class="minerals-grid"></section>
+
+  </main>
+
+  <!-- ========================================================
+       MODAL
+  ======================================================== -->
+  <div id="mineral-modal" class="modal-overlay">
+    <div class="modal-panel">
+      <button id="modal-close" class="modal-close" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+      <div class="modal-body">
+        <div class="modal-viewer" id="modal-viewer-col">
+          <div id="crystal-canvas-container" class="crystal-canvas-container"></div>
+          <div class="viewer-controls" id="viewer-controls">
+            <button class="view-btn active" id="btn-solid">Sólido</button>
+            <button class="view-btn" id="btn-wire">Aristas</button>
+          </div>
+          <p class="viewer-hint" id="viewer-hint">Arrastra para rotar · Scroll para zoom</p>
+        </div>
+        <div class="modal-info" id="modal-info"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="js/data/minerals.js"></script>
+  <script src="js/data/ima_minerals.js"></script>
+  <script src="js/components/crystal3DModal.js"></script>
+  <script src="js/components/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

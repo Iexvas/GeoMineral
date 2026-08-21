@@ -1,0 +1,5 @@
+# Archivos comprimidos y temporales
+*.zip
+*.log
+.DS_Store
+Thumbs.db
