@@ -1,6 +1,6 @@
 /**
  * CodeMine — Base de Datos Canónica Universitaria de Mineralogía y Petrografía
- * Compendio Académico EPN (230 Especies con Ficha Completa, Óptica, Campo y 3D)
+ * Compendio académico (253 fichas con propiedades ópticas, de campo y visor 3D)
  * Fuentes: Nesse (2012), Klein & Dutrow (Dana 2007), Deer-Howie-Zussman (1992), Handbook of Mineralogy (MSA)
  */
 
@@ -2973,7 +2973,7 @@ const MINERALS_DATA = [
       "density": "3.30",
       "hclReaction": false,
       "magnetism": "Débil paramagnético",
-      "diagnosticFeatures": "Color verde oliva botella, granos sacaroides, alteración a serpentina en mallas.",
+      "diagnosticFeatures": "Color verde oliva, granos sacaroides y alteración a serpentina en mallas. La iddingsita puede aparecer como un producto pardo rojizo en bordes o fracturas del olivino alterado.",
       "occurrencesEcuador": "Basaltos oceánicos de Galápagos, Formación Piñón y peridotitas del Manto."
     },
     "opticalProps": {
@@ -8666,7 +8666,7 @@ const MINERALS_DATA = [
       "density": "19.30",
       "hclReaction": false,
       "magnetism": "Ninguno",
-      "diagnosticFeatures": "Color amarillo oro inalterable, altísima densidad (19.3), maleable (se aplasta sin romperse).",
+      "diagnosticFeatures": "Color amarillo oro inalterable, altísima densidad (19.3), maleable (se aplasta sin romperse). Si la raya amarilla se distingue poco en la placa blanca, prueba con porcelana negra sin esmaltar.",
       "occurrencesEcuador": "Placeres aluviales de Nambija, Zamora, Ponce Enríquez, Portovelo y Río Santiago."
     },
     "opticalProps": {

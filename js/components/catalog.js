@@ -76,6 +76,7 @@ class MineralCatalog {
     this.modalInfo = document.getElementById('modal-info');
     this.modalClose = document.getElementById('modal-close');
     this.modalViewerCol = document.getElementById('modal-viewer-col');
+    this.microscopyViewer = document.getElementById('microscopy-viewer');
     this.btnSolid = document.getElementById('btn-solid');
     this.btnWire = document.getElementById('btn-wire');
 
@@ -113,7 +114,7 @@ class MineralCatalog {
       if (e.target === this.modal) this._closeModal();
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') this._closeModal();
+      if (e.key === 'Escape' && !this.microscopyViewer.open) this._closeModal();
     });
 
     // 3D wireframe toggles
@@ -170,7 +171,7 @@ class MineralCatalog {
     // Strict deduplication: Fallback to IMA ONLY if 0 matches in canonical catalog
     // and exclude any species already registered in our canonical catalog
     let imaMatches = [];
-    if (q && matches.length === 0) {
+    if (q && matches.length === 0 && this.imaMinerals.length > 0) {
       imaMatches = this.imaMinerals.filter(m => {
         const imaNameNorm = normalizeText(m.name);
         const imaFormulaNorm = normalizeText(m.formula);
@@ -195,7 +196,7 @@ class MineralCatalog {
       if (count > 0) {
         this.resultsCount.innerHTML = `Mostrando <strong>${count}</strong> mineral${count !== 1 ? 'es' : ''} con Ficha Completa &amp; 3D`;
       } else if (fallbackImaMatches.length > 0) {
-        this.resultsCount.innerHTML = `<strong>${fallbackImaMatches.length}</strong> especie${fallbackImaMatches.length !== 1 ? 's' : ''} en la <span style="color:var(--accent-sky)">Base de Datos Oficial IMA</span>`;
+        this.resultsCount.innerHTML = `<strong>${fallbackImaMatches.length}</strong> registro${fallbackImaMatches.length !== 1 ? 's' : ''} en el <span style="color:var(--accent-sky)">índice local de IMA-CNMNC</span>`;
       } else {
         this.resultsCount.innerHTML = `0 resultados`;
       }
@@ -206,7 +207,7 @@ class MineralCatalog {
     // Matches in canonical catalog
     if (count > 0) {
       let cardsHtml = matches.map(m => `
-        <article class="mineral-card epn-card" data-type="canonical" data-id="${m.id}" style="opacity:0;transform:translateY(16px)">
+        <article class="mineral-card academic-card" data-type="canonical" data-id="${m.id}" style="opacity:0;transform:translateY(16px)">
           <div class="card-top">
             <span class="card-name">${m.name}</span>
             <span class="card-badge ${GROUP_BADGE(m.group)}">${SHORT_GROUP(m.group)}</span>
@@ -243,8 +244,8 @@ class MineralCatalog {
         <div class="ima-search-alert-banner">
           <div class="ima-alert-icon">🌐</div>
           <div>
-            <strong>Especie aprobada por la Asociación Mineralógica Internacional (IMA):</strong>
-            <p>Mineral no registrado en el compendio universitario canónico, pero oficial en la base global IMA-CNMNC.</p>
+            <strong>Resultados del índice local de IMA-CNMNC</strong>
+            <p>Consulta el estado de cada registro en su ficha.</p>
           </div>
         </div>
       `;
@@ -267,7 +268,7 @@ class MineralCatalog {
           </div>
           <div class="card-cta">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/></svg>
-            Ficha Oficial IMA &rarr;
+            Ver registro &rarr;
           </div>
         </article>
       `).join('');
@@ -279,7 +280,6 @@ class MineralCatalog {
     }
 
     // Zero results
-    const safeQuery = query.replace(/"/g, '&quot;');
     const encodedQuery = encodeURIComponent(query);
 
     this.grid.innerHTML = `
@@ -292,18 +292,19 @@ class MineralCatalog {
           </svg>
         </div>
         <div class="fallback-badge">Búsqueda Externa</div>
-        <h3 class="fallback-title">Mineral no registrado en la base local</h3>
-        <p class="fallback-desc">
-          El término <strong style="color:var(--text-primary)">"${safeQuery}"</strong> no figura en el catálogo académico ni en la base IMA. Puedes consultar en la base global:
-        </p>
+        <h3 class="fallback-title">No se encontraron fichas</h3>
+        <p class="fallback-desc">Puedes probar con otro nombre, cambiar el filtro o consultar estos catálogos externos.</p>
 
         <div class="fallback-actions">
+          <a class="fallback-btn primary" href="https://cnmnc.units.it/" target="_blank" rel="noopener noreferrer">
+            Consultar la lista oficial de IMA-CNMNC
+          </a>
           <a class="fallback-btn primary" href="https://www.mindat.org/search.php?search=${encodedQuery}" target="_blank" rel="noopener noreferrer">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"/>
               <path d="M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/>
             </svg>
-            Buscar "${safeQuery}" en Mindat.org
+            Buscar en Mindat.org
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow-ext">
               <path d="M7 17 17 7M7 7h10v10"/>
             </svg>
@@ -344,6 +345,194 @@ class MineralCatalog {
     }
   }
 
+  _loadPhoto(container, resource, alt) {
+    const image = document.createElement('img');
+    image.alt = alt;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const wikimediaOriginal = resource.src.replace(
+      /^https:\/\/(?:thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\/(.+)\/[^/]+$/,
+      'https://upload.wikimedia.org/wikipedia/commons/$1'
+    );
+    const candidates = [...new Set([resource.src, resource.original, wikimediaOriginal].filter(Boolean))];
+    let attempt = 0;
+    image.addEventListener('error', () => {
+      attempt += 1;
+      if (attempt < candidates.length) {
+        image.src = candidates[attempt];
+        return;
+      }
+      image.remove();
+      container.classList.add('photo-unavailable');
+      container.classList.remove('microscopy-panel');
+      container.style.removeProperty('aspect-ratio');
+      container.textContent = 'La imagen no cargó. Consulta el archivo original.';
+    });
+    if (resource.panel) {
+      const [fullWidth, fullHeight, x, y, width, height] = resource.panel;
+      container.classList.add('microscopy-panel');
+      container.style.aspectRatio = `${width} / ${height}`;
+      image.style.width = `${100 * fullWidth / width}%`;
+      image.style.left = `${-100 * x / width}%`;
+      image.style.top = `${-100 * y / height}%`;
+    }
+    container.append(image);
+    image.src = candidates[0];
+  }
+
+  _openMicroscopyViewer(resource) {
+    const dialog = this.microscopyViewer;
+    const scroller = dialog.querySelector('.microscopy-viewer-scroll');
+    const mode = dialog.querySelector('[data-viewer-mode]');
+    const zoom = dialog.querySelector('[data-viewer-zoom]');
+    let fullFigure = !resource.panel;
+
+    dialog.querySelector('h2').textContent = resource.title;
+    dialog.querySelector('.microscopy-note').textContent = resource.note;
+    this._renderPhotoCredit(dialog.querySelector('.photo-credit'), resource);
+    mode.hidden = !resource.panel;
+
+    const showImage = () => {
+      const media = document.createElement('div');
+      media.className = 'microscopy-viewer-image';
+      scroller.replaceChildren(media);
+      const detail = !fullFigure && resource.detailSrc;
+      this._loadPhoto(media, {
+        ...resource,
+        panel: fullFigure || detail ? undefined : resource.panel,
+        src: detail || resource.original || resource.src,
+        original: detail ? undefined : resource.src,
+      }, resource.title);
+      mode.textContent = fullFigure ? 'Volver al detalle' : 'Ver figura completa';
+      scroller.classList.remove('is-zoomed');
+      scroller.scrollTo(0, 0);
+      zoom.textContent = 'Ampliar';
+      zoom.setAttribute('aria-pressed', 'false');
+    };
+    mode.onclick = () => {
+      fullFigure = !fullFigure;
+      showImage();
+    };
+    zoom.onclick = () => {
+      const expanded = scroller.classList.toggle('is-zoomed');
+      zoom.textContent = expanded ? 'Ajustar imagen' : 'Ampliar';
+      zoom.setAttribute('aria-pressed', String(expanded));
+      if (!expanded) scroller.scrollTo(0, 0);
+    };
+    showImage();
+    dialog.showModal();
+  }
+
+  _renderPhotoCredit(credit, photo) {
+    const source = credit.querySelector('.photo-source');
+    const license = credit.querySelector('.photo-license');
+    const file = new URL(photo.source).pathname.split('/').pop();
+    credit.querySelector('span').textContent = photo.author;
+    source.href = photo.source;
+    source.textContent = photo.creditTitle || decodeURIComponent(file)
+      .replace(/^File:/, '').replaceAll('_', ' ').replace(/\.[^.]+$/, '');
+    license.href = photo.licenseUrl;
+    license.textContent = photo.license;
+    license.hidden = false;
+  }
+
+  _renderSpecimen(mineral) {
+    const photo = SPECIMEN_PHOTOS[mineral.id];
+    if (!photo) return;
+
+    const section = this.modalInfo.querySelector('.specimen-section');
+    const credit = section.querySelector('.photo-credit');
+    const caption = section.querySelector('.specimen-caption');
+    if (photo.caption) {
+      caption.textContent = photo.caption;
+      caption.hidden = false;
+    }
+    this._renderPhotoCredit(credit, photo);
+    this._loadPhoto(section.querySelector('.specimen-photo'), photo, `Ejemplar de ${mineral.name}`);
+    section.hidden = false;
+  }
+
+  _renderMicroscopy(mineral) {
+    const section = this.modalInfo.querySelector('.microscopy-section');
+    const resources = MICROSCOPY_MEDIA[mineral.id] || [];
+    const gallery = section.querySelector('.microscopy-gallery');
+    const hasPhoto = resources.some(resource => resource.type === 'photo' && !resource.reference);
+    const empty = section.querySelector('.microscopy-empty');
+    empty.hidden = hasPhoto;
+    if (!hasPhoto && resources.some(resource => resource.reference)) {
+      empty.textContent = `Microfotografía específica de ${mineral.name} pendiente.`;
+    }
+    const examples = document.createElement('details');
+    examples.className = 'microscopy-examples';
+    const exampleTitle = document.createElement('summary');
+    exampleTitle.textContent = 'Consultar referencias de microscopía';
+    examples.append(exampleTitle);
+
+    const reflectedLight = /^opac[oa]/i.test(mineral.opticalProps.pplColor);
+    const sampleType = reflectedLight ? 'polished section reflected light' : 'thin section petrography';
+    const search = section.querySelector('.microscopy-search');
+    const query = `"${mineral.englishName || mineral.name}" ${sampleType}`;
+    search.href = `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(query)}&title=Special%3AMediaSearch&type=image`;
+    search.textContent = reflectedLight ? 'Buscar imágenes en luz reflejada' : 'Buscar imágenes en lámina delgada';
+
+    for (const resource of resources) {
+      const figure = document.createElement('figure');
+      figure.className = 'microscopy-resource';
+      figure.innerHTML = `
+        <div class="microscopy-media"></div>
+        <figcaption>
+          <span class="microscopy-mode"></span>
+          <h4></h4>
+          <p class="microscopy-note"></p>
+          <div class="photo-credit">
+            <span></span>
+            <a class="photo-source" target="_blank" rel="noopener noreferrer"></a>
+            <a class="photo-license" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+        </figcaption>
+      `;
+      const media = figure.querySelector('.microscopy-media');
+      const source = figure.querySelector('.photo-source');
+      const qualifiers = [
+        resource.mode,
+        resource.reference,
+        resource.panel && 'Panel recortado de la figura',
+      ].filter(Boolean);
+      figure.querySelector('.microscopy-mode').textContent = qualifiers.join(' · ');
+      figure.querySelector('h4').textContent = resource.title;
+      figure.querySelector('.microscopy-note').textContent = resource.note;
+      figure.querySelector('.photo-credit span').textContent = resource.author;
+      source.href = resource.source;
+      source.textContent = 'Abrir microscopio';
+
+      if (resource.type === 'photo') {
+        const imageButton = document.createElement('button');
+        imageButton.className = 'microscopy-image-button';
+        imageButton.type = 'button';
+        imageButton.setAttribute('aria-label', `Ampliar imagen: ${resource.title}`);
+        imageButton.addEventListener('click', () => this._openMicroscopyViewer(resource));
+        media.append(imageButton);
+        this._loadPhoto(imageButton, resource.detailSrc
+          ? { src: resource.detailSrc }
+          : resource, resource.title);
+        this._renderPhotoCredit(figure.querySelector('.photo-credit'), resource);
+        const label = document.createElement('button');
+        label.className = 'microscopy-action microscopy-full-image';
+        label.type = 'button';
+        label.textContent = resource.panel ? 'Ampliar detalle' : 'Ampliar imagen';
+        label.addEventListener('click', () => this._openMicroscopyViewer(resource));
+        figure.querySelector('.photo-credit').before(label);
+      }
+
+      if (resource.type === 'video') {
+        source.textContent = 'Ver en YouTube';
+      }
+
+      (resource.reference ? examples : gallery).append(figure);
+    }
+    if (examples.childElementCount > 1) gallery.after(examples);
+  }
+
   /* -------------------------------------------------------------
      MODAL CANÓNICO (3D + Óptica PPL/XPL + Campo + Ecuador + Bilingüe)
      ------------------------------------------------------------- */
@@ -361,7 +550,7 @@ class MineralCatalog {
     this.modalInfo.innerHTML = `
       <div class="info-header">
         <div class="info-tag-row">
-          <span class="info-epn-badge">✦ Compendio Petrográfico</span>
+          <span class="info-academic-badge">✦ Compendio Petrográfico</span>
           <span class="card-badge ${GROUP_BADGE(m.group)}">${m.group}</span>
           ${m.englishName ? `<span class="card-badge badge-default" title="Nombre internacional en inglés">${m.englishName}</span>` : ''}
         </div>
@@ -369,6 +558,32 @@ class MineralCatalog {
         <div class="info-formula">${m.formula}</div>
         <div class="info-meta">Sistema Cristalino: <strong>${m.crystalSystem}</strong></div>
       </div>
+
+      <section class="specimen-section" aria-labelledby="specimen-title" hidden>
+        <h3 class="prop-section-title" id="specimen-title">Ejemplar del mineral</h3>
+        <figure class="specimen-figure">
+          <div class="specimen-photo"></div>
+          <figcaption>
+            <p class="specimen-caption" hidden></p>
+            <div class="photo-credit">
+              <span></span>
+              <a class="photo-source" target="_blank" rel="noopener noreferrer"></a>
+              <a class="photo-license" target="_blank" rel="noopener noreferrer"></a>
+            </div>
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="prop-section microscopy-section" aria-labelledby="microscopy-title">
+        <h3 class="prop-section-title" id="microscopy-title">Microscopía visual</h3>
+        <p class="microscopy-empty">Microfotografía pendiente de incorporar.</p>
+        <div class="microscopy-gallery"></div>
+        <div class="microscopy-links">
+          <a class="mindat-link microscopy-search" target="_blank" rel="noopener noreferrer"></a>
+          <a class="mindat-link" href="https://virtualmicroscope.org/teaching-resources/manual-of-minerals/features"
+             target="_blank" rel="noopener noreferrer">Guía visual de propiedades ópticas</a>
+        </div>
+      </section>
 
       <div class="stats-strip">
         <div class="stat-block">
@@ -450,6 +665,8 @@ class MineralCatalog {
       </div>
     `;
 
+    this._renderSpecimen(m);
+    this._renderMicroscopy(m);
     this.modal.classList.add('open');
     this.modalInfo.scrollTop = 0;
     document.body.style.overflow = 'hidden';
@@ -477,7 +694,7 @@ class MineralCatalog {
     this.modalInfo.innerHTML = `
       <div class="info-header">
         <div class="info-tag-row">
-          <span class="info-ima-badge">🔵 Catálogo Oficial IMA</span>
+          <span class="info-ima-badge">Índice local de IMA-CNMNC</span>
           <span class="card-badge badge-default">Símbolo: ${m.symbol || 'N/A'}</span>
         </div>
         <h2 class="info-name">${m.name}</h2>
@@ -507,7 +724,7 @@ class MineralCatalog {
         <div class="prop-section-title">Información Global de la Especie</div>
         <div class="prop-row"><span class="prop-key">Nombre Científico</span><span class="prop-val">${m.name}</span></div>
         <div class="prop-row"><span class="prop-key">Fórmula Normalizada</span><span class="prop-val" style="font-family:var(--font-mono)">${m.formula || '—'}</span></div>
-        <div class="prop-row"><span class="prop-key">Fuente Oficial</span><span class="prop-val">IMA Master List (Warr 2021/2025)</span></div>
+        <div class="prop-row"><span class="prop-key">Fuente</span><a class="prop-val" href="https://cnmnc.units.it/" target="_blank" rel="noopener noreferrer">Consultar la lista publicada por IMA-CNMNC</a></div>
       </div>
 
       <div class="modal-footer-links" style="display:flex; flex-direction:column; gap:0.6rem">

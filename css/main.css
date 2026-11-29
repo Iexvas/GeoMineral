@@ -251,60 +251,6 @@ kbd {
 }
 .search-clear.visible { opacity: 1; }
 
-/* --- SCOPE TOGGLE (EPN vs IMA) ---------------------------- */
-.scope-toggle-wrapper {
-  margin-bottom: 1.1rem;
-}
-.catalog-scope-toggle {
-  display: inline-flex;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-hover);
-  border-radius: 99px;
-  padding: 0.28rem;
-  gap: 0.3rem;
-  box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
-}
-.scope-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.45rem 1.1rem;
-  border-radius: 99px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  transition: var(--transition);
-}
-.scope-btn:hover {
-  color: var(--text-primary);
-  background: rgba(255,255,255,0.03);
-}
-.scope-btn.active {
-  background: var(--bg-card-hover);
-  border: 1px solid var(--border-focus);
-  color: var(--text-primary);
-  font-weight: 600;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
-}
-.scope-indicator {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.scope-indicator.epn {
-  background: var(--accent-emerald);
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
-}
-.scope-indicator.museum {
-  background: #a78bfa;
-  box-shadow: 0 0 8px rgba(167, 139, 250, 0.6);
-}
-.scope-indicator.ima {
-  background: var(--accent-sky);
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
-}
-
 /* --- CATEGORY PILLS --------------------------------------- */
 .category-pills {
   display: flex;
@@ -638,10 +584,10 @@ kbd {
 }
 
 /* Card Types */
-.mineral-card.epn-card {
+.mineral-card.academic-card {
   border-left-color: rgba(52, 211, 153, 0.4);
 }
-.mineral-card.epn-card:hover {
+.mineral-card.academic-card:hover {
   border-left-color: var(--accent-emerald);
 }
 .mineral-card.museum-specimen-card {
@@ -870,7 +816,7 @@ kbd {
   gap: 0.45rem;
   margin-bottom: 0.2rem;
 }
-.info-epn-badge {
+.info-academic-badge {
   font-size: 0.65rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -969,74 +915,183 @@ kbd {
 .prop-hcl-yes { color: var(--accent-emerald); }
 .prop-hcl-no  { color: var(--text-muted); }
 
-/* EPN Museum Box */
-.epn-museum-box {
-  background: linear-gradient(135deg, rgba(52, 211, 153, 0.08) 0%, rgba(56, 189, 248, 0.04) 100%);
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  border-radius: var(--radius-md);
-  padding: 0.95rem 1.1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+.microscopy-gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
 }
-.museum-box-header {
+.microscopy-gallery:empty,
+.microscopy-media:empty { display: none; }
+.microscopy-resource {
+  min-width: 0;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.microscopy-media {
+  background: var(--bg-base);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+.microscopy-media img,
+.microscopy-viewer-image img {
+  display: block;
+  width: 100%;
+}
+.microscopy-media img {
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border: 0;
+}
+.microscopy-panel {
+  position: relative;
+  overflow: hidden;
+}
+.microscopy-panel img {
+  position: absolute;
+  max-width: none;
+  aspect-ratio: auto;
+}
+.microscopy-image-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: zoom-in;
+}
+.microscopy-image-button:focus-visible {
+  outline-offset: -3px;
+}
+.microscopy-action {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--accent-sky);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.microscopy-full-image { margin-top: 0.5rem; }
+.microscopy-examples {
+  margin: 0.65rem 0;
+}
+.microscopy-examples summary {
+  color: var(--accent-sky);
+  cursor: pointer;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.microscopy-examples .microscopy-resource + .microscopy-resource {
+  margin-top: 0.5rem;
+}
+.microscopy-viewer {
+  width: min(64rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  overflow: auto;
+}
+.microscopy-viewer[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(8rem, 1fr) auto;
+}
+.microscopy-viewer::backdrop { background: rgb(0 0 0 / 78%); }
+.microscopy-viewer-header,
+.microscopy-viewer-controls,
+.microscopy-viewer-caption {
+  padding: 0.65rem 0.9rem;
+}
+.microscopy-viewer-header,
+.microscopy-viewer-controls {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
-.museum-box-icon {
-  font-size: 1.2rem;
+.microscopy-viewer-header { justify-content: space-between; }
+.microscopy-viewer-header h2 { font-size: 1rem; }
+.microscopy-viewer-scroll {
+  overflow: auto;
+  background: var(--bg-base);
 }
-.museum-box-title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
+.microscopy-viewer-image { width: min(100%, 52rem); margin: auto; }
+.microscopy-viewer-scroll.is-zoomed .microscopy-viewer-image {
+  width: 200%;
+  margin: 0;
 }
-.museum-box-title {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--accent-emerald);
-  letter-spacing: 0.02em;
+.microscopy-viewer-caption .microscopy-note {
+  max-height: 18dvh;
+  overflow: auto;
 }
-.museum-box-count {
-  font-size: 0.72rem;
+.photo-unavailable {
+  padding: 0.75rem;
   color: var(--text-secondary);
+  font-size: 0.8rem;
 }
-.specimen-tags {
+.microscopy-resource figcaption { padding: 0.7rem 0.8rem; }
+.microscopy-resource h4 {
+  font-size: 0.9rem;
+  margin: 0.2rem 0 0.35rem;
+}
+.microscopy-mode {
+  color: var(--accent-sky);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.microscopy-note,
+.microscopy-empty {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.photo-credit,
+.microscopy-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.4rem 0.6rem;
 }
-.specimen-tag {
-  font-size: 0.68rem;
-  font-family: var(--font-mono);
-  color: var(--text-primary);
-  background: var(--bg-card);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  text-decoration: none;
-  transition: var(--transition);
-}
-.specimen-tag:hover {
-  border-color: var(--accent-emerald);
-  color: var(--accent-emerald);
-  background: rgba(52, 211, 153, 0.1);
-}
-.museum-repo-link {
+.photo-credit {
+  margin-top: 0.6rem;
+  color: var(--text-secondary);
   font-size: 0.73rem;
-  font-weight: 500;
-  color: var(--accent-emerald);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  margin-top: 0.2rem;
-  transition: var(--transition);
 }
-.museum-repo-link:hover {
-  text-decoration: underline;
-  color: #6ee7b7;
+.photo-credit a {
+  color: var(--accent-sky);
+  overflow-wrap: anywhere;
+}
+.microscopy-links { margin-top: 0.4rem; }
+
+.specimen-figure {
+  overflow: hidden;
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+.specimen-photo {
+  background: var(--bg-base);
+}
+.specimen-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: contain;
+}
+.specimen-figure figcaption { padding: 0.7rem 0.8rem; }
+.specimen-figure .photo-credit {
+  margin: 0;
+}
+.specimen-caption {
+  margin: 0 0 0.35rem;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
 }
 
 /* Mindat link */
